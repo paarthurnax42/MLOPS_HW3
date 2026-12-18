@@ -183,7 +183,7 @@ docker compose exec db psql -U nimbus -d nimbus -c "SELECT idempotency_key, tick
 Переключение с сохранностью: make dialogs → make rollback → make dialogs —
 7 диалогов / 18 сообщений не уменьшились.
 
-Ограничения (честно):
+Ограничения:
 - CPU-эмбеддинги/ранкер в процессе приложения завышают TTFT; медиана TTFT candidate 3075 мс
   против 815 мс у baseline. Первый запрос candidate включает разовую инициализацию
   ранкера (eval-01: 32572 мс).
@@ -205,7 +205,7 @@ docker compose exec db psql -U nimbus -d nimbus -c "SELECT idempotency_key, tick
 - reports/manual_scores.md / manual_scores.json — ручная оценка (24 ответа)
 - reports/summary.md / summary.json / per_case.jsonl — сводка
 - reports/load/*.jsonl + *_summary.json — нагрузка (c1/c4/c8, n=10, warmup 3)
-- traces/*.json — трассы по request_id; reports/traces_export/ — две разобранные
+- reports/traces_export/ — две разобранные трассы (normal + recovery); полные traces/*.json локальны (.gitignore), воспроизводятся `make eval`
 - reports/hypothesis.md — фиксация до прогонов (commit e245254)
 - DEMO.md — сценарий живой демонстрации (5 пунктов)
 - Репозиторий: https://github.com/paarthurnax42/MLOPS_HW3

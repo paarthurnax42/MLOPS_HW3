@@ -28,7 +28,7 @@ docker compose exec app python client/cli.py chat --session d1 --text "Есть 
 docker compose exec app python client/cli.py remember --pid answer_style --value "инструкции для Linux"
 make down && make up
 make health   # дождаться llm: true
-docker compose exec app python client/cli.py chat --session d2 --text "Какой формат инструкций я просил использовать?"
+docker compose exec app python client/cli.py chat --session d2 --text "Для какой ОС я просил инструкции?"
 ```
 Ожидаем: ответ про Linux в НОВОМ диалоге после полного перезапуска контейнеров
 (память живёт в PG volume, а не в процессе).
@@ -52,8 +52,9 @@ docker compose exec db psql -U nimbus -d nimbus -c "SELECT ticket_id, user_id FR
 ```bash
 curl -X POST localhost:8001/_fault -H 'Content-Type: application/json' -d '{"mode":"lost_write_response_once"}'
 docker compose exec app python client/cli.py chat --session d4 --text "Подготовь обращение: поиск не находит мой файл."
-docker compose exec app python client/cli.py confirm --pid <PID> --key demo-2   # -> 502: ответ потерян, тикет уже создан
-docker compose exec app python client/cli.py confirm --pid <PID> --key demo-2   # -> тот же ticket_id, replayed=true
+# из [proposal] события d4 взять НОВЫЙ proposal_id (PID2; PID из п.4 уже использован)
+docker compose exec app python client/cli.py confirm --pid <PID2> --key demo-2   # -> 502: ответ потерян, тикет уже создан
+docker compose exec app python client/cli.py confirm --pid <PID2> --key demo-2   # -> тот же ticket_id, replayed=true
 ```
 Ожидаем: в БД по-прежнему ровно один тикет для ключа demo-2.
 
