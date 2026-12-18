@@ -1,0 +1,108 @@
+# NimbusDesk support agent — MLOps HW3 (упрощённый вариант)
+# Пины образов зафиксированы 2026-12-19; как перепинить — см. README.
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg16
+    environment:
+      POSTGRES_USER: nimbus
+      POSTGRES_PASSWORD: nimbus
+      POSTGRES_DB: nimbus
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./storage/init.sql:/docker-entrypoint-initdb.d/1-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nimbus"]
+      interval: 3s
+      retries: 20
+
+  vllm:
+    image: vllm/vllm-openai:v0.35.0
+    command: >
+      --model cyankiwi/Qwen3-4B-Instruct-2507-AWQ-4bit
+      --dtype half
+      --max-model-len 8192
+      --gpu-memory-utilization 0.55
+      --enable-prefix-caching
+      --enable-auto-tool-choice
+      --tool-call-parser hermes
+    environment:
+      HUGGING_FACE_HUB_TOKEN: "${HF_TOKEN:-}"
+    ports:
+      - "8000:8000"
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu]
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+
+  domain:
+    build: ./domain
+    environment:
+      DATABASE_URL: postgresql://nimbus:nimbus@db:5432/nimbus
+      SERVICE_STATE_PATH: /data/service_state.json
+      TOKENS: ${TOKENS}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./data:/data:ro
+    ports:
+      - "8001:8000"
+
+  app:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://nimbus:nimbus@db:5432/nimbus
+      DOMAIN_URL: http://domain:8000
+      LLM_URL: http://vllm:8000/v1
+      CONFIG: ${CONFIG:-baseline}
+      DATA_DIR: /data
+      TOKENS: ${TOKENS}
+      OTEL_ENABLED: ${OTEL_ENABLED:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+    depends_on:
+      db:
+        condition: service_healthy
+      domain:
+        condition: service_started
+      vllm:
+        condition: service_started
+    volumes:
+      - ./data:/data:ro
+      - ./traces:/app/traces
+      - ./reports:/app/reports
+      - ./configs:/app/configs
+      - ./prompts:/app/prompts
+      - ./conf:/app/conf
+      # код монтируется, чтобы правки применялись без пересборки образа
+      - ./app:/app/app
+      - ./storage:/app/storage
+      - ./eval:/app/eval
+      - ./tests:/app/tests
+      - ./client:/app/client
+      - ./domain:/app/domain
+      # общий кэш моделей с vllm: bge-m3/reranker не перекачиваются при пересоздании контейнера
+      - hf_cache:/root/.cache/huggingface
+    ports:
+      - "8080:8080"
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.56
+    profiles: ["traces"]
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"   # UI
+      - "4317:4317"     # OTLP gRPC
+      - "4318:4318"     # OTLP HTTP
+
+volumes:
+  pgdata:
+  hf_cache:

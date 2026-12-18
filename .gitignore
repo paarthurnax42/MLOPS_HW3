@@ -1,0 +1,10 @@
+.env
+.venv
+__pycache__
+.models
+traces/*.json
+reports/results
+reports/load
+*.pyc
+.pytest_cache
+domain/.venv

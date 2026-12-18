@@ -1,0 +1,18 @@
+name: baseline
+prompt_version: v1
+llm:
+  model: cyankiwi/Qwen3-4B-Instruct-2507-AWQ-4bit
+  max_tokens: 512
+  temperature: 0.1
+rag:
+  top_k: 4
+  rerank: false
+agent:
+  answer_mode: two_phase
+  plan_max_tokens: 64
+limits:
+  max_steps: 6
+  max_tools: 8
+  max_llm_calls: 8
+  request_timeout_sec: 60
+  max_context_chars: 12000

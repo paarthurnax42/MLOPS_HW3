@@ -1,0 +1,43 @@
+[project]
+name = "nimbus-agent"
+version = "0.1.0"
+description = "NimbusDesk support agent — MLOps HW3 (упрощённый вариант)"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "asyncpg>=0.29",
+  "pydantic>=2.7",
+  "pyyaml>=6.0",
+  "httpx>=0.27",
+  "sse-starlette>=2.1",
+  "openai>=1.40",
+  "sentence-transformers>=3.0",
+  "numpy>=1.26",
+  # torch объявлен явно, чтобы [tool.uv.sources] гарантированно увёл его на CPU-индекс
+  # (для транзитивных зависимостей sources не применяются)
+  "torch>=2.2",
+]
+
+# Опциональный OTel-экспорт в Jaeger (профиль traces). По умолчанию выключен.
+[project.optional-dependencies]
+otel = [
+  "opentelemetry-api>=1.25",
+  "opentelemetry-sdk>=1.25",
+  "opentelemetry-exporter-otlp-proto-grpc>=1.25",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
