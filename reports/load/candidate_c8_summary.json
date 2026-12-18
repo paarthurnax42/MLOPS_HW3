@@ -1,0 +1,15 @@
+{
+ "config": "candidate",
+ "concurrency": 8,
+ "n": 10,
+ "warmup": 3,
+ "success": 10,
+ "errors": 0,
+ "ttft_p50": 12767,
+ "ttft_p95": 16571,
+ "total_p50": 16573,
+ "total_p95": 18624,
+ "rps": 0.528,
+ "wall_sec": 18.93,
+ "p95_note": "n=10, p95 оценён по 1-2 наблюдениям, высокая неопределённость"
+}

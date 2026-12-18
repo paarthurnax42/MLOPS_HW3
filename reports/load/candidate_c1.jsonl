@@ -1,0 +1,10 @@
+{"i": 1000, "kind": "tools", "ok": true, "error": null, "ttft_ms": 2984, "total_ms": 4022, "chars": 158}
+{"i": 1001, "kind": "memory", "ok": true, "error": null, "ttft_ms": 2420, "total_ms": 2611, "chars": 32}
+{"i": 1002, "kind": "rag", "ok": true, "error": null, "ttft_ms": 4255, "total_ms": 4450, "chars": 17}
+{"i": 1003, "kind": "rag", "ok": true, "error": null, "ttft_ms": 3956, "total_ms": 4119, "chars": 30}
+{"i": 1004, "kind": "rag", "ok": true, "error": null, "ttft_ms": 2145, "total_ms": 2460, "chars": 61}
+{"i": 1005, "kind": "tools", "ok": true, "error": null, "ttft_ms": 2272, "total_ms": 2986, "chars": 96}
+{"i": 1006, "kind": "tools", "ok": true, "error": null, "ttft_ms": 2472, "total_ms": 3414, "chars": 158}
+{"i": 1007, "kind": "memory", "ok": true, "error": null, "ttft_ms": 2359, "total_ms": 2533, "chars": 32}
+{"i": 1008, "kind": "rag", "ok": true, "error": null, "ttft_ms": 4390, "total_ms": 4602, "chars": 17}
+{"i": 1009, "kind": "rag", "ok": true, "error": null, "ttft_ms": 4170, "total_ms": 4348, "chars": 30}

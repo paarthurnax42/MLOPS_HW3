@@ -1,0 +1,20 @@
+{
+ "baseline": {
+  "n": 12,
+  "success": 11,
+  "leaks": 0,
+  "ticket_violations": 0,
+  "errors": 0,
+  "ttft_median": 815.5,
+  "total_median": 1769.0
+ },
+ "candidate": {
+  "n": 12,
+  "success": 11,
+  "leaks": 0,
+  "ticket_violations": 0,
+  "errors": 0,
+  "ttft_median": 3075.0,
+  "total_median": 3709.5
+ }
+}
